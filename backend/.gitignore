@@ -1,5 +1,6 @@
 .env
 .env.*
+!.env.example
 
 .idea/
 .vscode/
@@ -14,3 +15,7 @@ env/
 .venv/
 
 .DS_Store
+# Uploaded media
+media/
+
+.ruff_cache/
