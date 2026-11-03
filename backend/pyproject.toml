@@ -66,6 +66,8 @@ select = [
     "ERA",   # eradicate (commented-out code)
     "RUF",   # ruff-specific
 ]
+# Ukrainian letters are legitimate in UK/EN content.
+allowed-confusables = ["і", "І"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["src"]
