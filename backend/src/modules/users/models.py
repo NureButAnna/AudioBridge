@@ -22,12 +22,12 @@ class User(TimestampMixin, Base):
         BigInteger, default=0, server_default="0"
     )
 
-    verification_codes: Mapped[list[VerificationCode]] = relationship(
+    verification_codes: Mapped[list["VerificationCode"]] = relationship(
         back_populates="user",
         cascade="all, delete-orphan",
         passive_deletes=True,
     )
-    projects: Mapped[list[Project]] = relationship(
+    projects: Mapped[list["Project"]] = relationship(
         back_populates="user",
         cascade="all, delete-orphan",
         passive_deletes=True,

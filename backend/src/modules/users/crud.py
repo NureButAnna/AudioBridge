@@ -1,4 +1,4 @@
-from sqlalchemy import func, select, update
+from sqlalchemy import delete, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.modules.users.models import User
@@ -28,3 +28,21 @@ async def change_storage_used(session: AsyncSession, user_id: int, delta: int) -
         .where(User.id == user_id)
         .values(storage_used_bytes=func.greatest(User.storage_used_bytes + delta, 0))
     )
+
+
+async def reset_storage_used(session: AsyncSession, user_id: int) -> None:
+    await session.execute(
+        update(User).where(User.id == user_id).values(storage_used_bytes=0)
+    )
+
+
+async def email_taken_by_other(session: AsyncSession, email: str, user_id: int) -> bool:
+    found = await session.scalar(
+        select(User.id).where(User.email == email, User.id != user_id).limit(1)
+    )
+    return found is not None
+
+
+async def delete_user(session: AsyncSession, user_id: int) -> None:
+    """Projects, subtitles and verification codes go via ON DELETE CASCADE."""
+    await session.execute(delete(User).where(User.id == user_id))
