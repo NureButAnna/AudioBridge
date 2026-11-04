@@ -55,3 +55,11 @@ class ProjectBusyError(HTTPException):
             status_code=status.HTTP_409_CONFLICT,
             detail="Project is currently being processed",
         )
+
+
+class MediaFileMissingError(HTTPException):
+    def __init__(self) -> None:
+        super().__init__(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Media file not found",
+        )

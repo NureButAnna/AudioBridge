@@ -1,6 +1,6 @@
 from typing import Any
 
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.modules.projects.models import Project, ProjectStatus
@@ -58,3 +58,18 @@ async def update_project(
 async def delete_project(session: AsyncSession, project: Project) -> None:
     await session.delete(project)
     await session.flush()
+
+
+async def list_user_file_paths(session: AsyncSession, user_id: int) -> list[str]:
+    result = await session.scalars(
+        select(Project.file_path).where(Project.user_id == user_id)
+    )
+    return list(result)
+
+
+async def delete_all_user_projects(session: AsyncSession, user_id: int) -> int:
+    """Bulk delete; subtitle versions/segments go via ON DELETE CASCADE."""
+    deleted = await session.scalars(
+        delete(Project).where(Project.user_id == user_id).returning(Project.id)
+    )
+    return len(deleted.all())

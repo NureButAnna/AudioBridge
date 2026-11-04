@@ -31,6 +31,12 @@ class ProjectStatus(StrEnum):
     CANCELLED = "cancelled"
 
 
+class ProcessingStep(StrEnum):
+    QUEUED = "queued"
+    TRANSCRIBING = "transcribing"
+    SAVING = "saving"
+
+
 class Project(TimestampMixin, Base):
     __tablename__ = "projects"
 
@@ -64,8 +70,11 @@ class Project(TimestampMixin, Base):
     processing_step: Mapped[str | None] = mapped_column(String(100))
     ai_summary: Mapped[str | None] = mapped_column(Text)
 
-    user: Mapped[User] = relationship(back_populates="projects")
-    subtitle_versions: Mapped[list[SubtitleVersion]] = relationship(
+    user: Mapped["User"] = relationship(
+        "User",
+        back_populates="projects",
+    )
+    subtitle_versions: Mapped[list["SubtitleVersion"]] = relationship(
         back_populates="project",
         cascade="all, delete-orphan",
         passive_deletes=True,
