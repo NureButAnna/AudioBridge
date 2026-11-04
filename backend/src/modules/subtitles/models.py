@@ -23,8 +23,8 @@ class SubtitleVersion(TimestampMixin, Base):
     is_original: Mapped[bool] = mapped_column(default=False, server_default="false")
     is_ai_improved: Mapped[bool] = mapped_column(default=False, server_default="false")
 
-    project: Mapped[Project] = relationship(back_populates="subtitle_versions")
-    segments: Mapped[list[SubtitleSegment]] = relationship(
+    project: Mapped["Project"] = relationship(back_populates="subtitle_versions")
+    segments: Mapped[list["SubtitleSegment"]] = relationship(
         back_populates="version",
         cascade="all, delete-orphan",
         passive_deletes=True,
@@ -51,4 +51,4 @@ class SubtitleSegment(Base):
     end_time_ms: Mapped[int]
     text: Mapped[str] = mapped_column(Text)
 
-    version: Mapped[SubtitleVersion] = relationship(back_populates="segments")
+    version: Mapped["SubtitleVersion"] = relationship(back_populates="segments")
