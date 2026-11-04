@@ -45,3 +45,7 @@ class ProjectListResponse(BaseModel):
 class ProjectUpdate(BaseModel):
     title: str | None = Field(default=None, min_length=1, max_length=255)
     source_language: Language | None = None
+
+
+class ProjectsBulkDeleteResponse(BaseModel):
+    deleted_count: int

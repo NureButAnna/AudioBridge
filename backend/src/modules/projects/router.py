@@ -1,15 +1,17 @@
 from typing import Annotated
 
 from fastapi import APIRouter, File, Form, Query, UploadFile, status
+from fastapi.responses import FileResponse
 
 from src.core.db_helper import SessionDep
 from src.core.enums import Language
-from src.modules.auth.dependencies import CurrentUser
+from src.modules.auth.dependencies import CurrentUser, MediaUser
 from src.modules.projects import service
 from src.modules.projects.models import ProjectStatus
 from src.modules.projects.schemas import (
     ProjectListResponse,
     ProjectResponse,
+    ProjectsBulkDeleteResponse,
     ProjectUpdate,
 )
 
@@ -56,6 +58,36 @@ async def list_projects(
         limit=limit,
         offset=offset,
     )
+
+
+@router.delete("", response_model=ProjectsBulkDeleteResponse)
+async def delete_all_projects(
+    user: CurrentUser, session: SessionDep
+) -> ProjectsBulkDeleteResponse:
+    deleted = await service.delete_all_projects(session, user=user)
+    return ProjectsBulkDeleteResponse(deleted_count=deleted)
+
+
+@router.get(
+    "/{project_id}/stream",
+    response_class=FileResponse,
+    summary="Stream the media file (supports HTTP Range / 206 Partial Content)",
+    responses={
+        200: {"description": "Full file"},
+        206: {"description": "Requested byte range"},
+        404: {"description": "Project or media file not found"},
+        416: {"description": "Range not satisfiable"},
+    },
+)
+async def stream_media(
+    project_id: int, user: MediaUser, session: SessionDep
+) -> FileResponse:
+    path, media_type = await service.get_stream_target(
+        session, user=user, project_id=project_id
+    )
+    # Starlette's FileResponse handles Range / If-Range, multipart ranges,
+    # 416 and sets Accept-Ranges / ETag / Last-Modified.
+    return FileResponse(path, media_type=media_type)
 
 
 @router.get("/{project_id}", response_model=ProjectResponse)

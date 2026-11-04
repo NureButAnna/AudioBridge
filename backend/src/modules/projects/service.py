@@ -10,6 +10,7 @@ from src.modules.projects import crud, storage
 from src.modules.projects.exceptions import (
     FileTooLargeHTTPError,
     InvalidMediaFileError,
+    MediaFileMissingError,
     MediaTooLongError,
     ProjectBusyError,
     ProjectNotFoundError,
@@ -17,7 +18,12 @@ from src.modules.projects.exceptions import (
     UnsupportedFileFormatError,
 )
 from src.modules.projects.media import MediaProbeError, container_matches, probe_media
-from src.modules.projects.models import FileFormat, Project, ProjectStatus
+from src.modules.projects.models import (
+    FileFormat,
+    MediaType,
+    Project,
+    ProjectStatus,
+)
 from src.modules.projects.schemas import ProjectUpdate
 from src.modules.users import crud as users_crud
 from src.modules.users.models import User
@@ -25,6 +31,13 @@ from src.modules.users.models import User
 logger = logging.getLogger(__name__)
 
 ALLOWED_FORMATS = [f.value for f in FileFormat]
+
+_STREAM_MEDIA_TYPES: dict[tuple[FileFormat, MediaType], str] = {
+    (FileFormat.MP4, MediaType.VIDEO): "video/mp4",
+    (FileFormat.MP4, MediaType.AUDIO): "audio/mp4",
+    (FileFormat.MP3, MediaType.AUDIO): "audio/mpeg",
+    (FileFormat.WAV, MediaType.AUDIO): "audio/wav",
+}
 
 
 def _detect_format(filename: str | None) -> FileFormat:
@@ -175,7 +188,30 @@ async def delete_project(session: AsyncSession, *, user: User, project_id: int) 
     await users_crud.change_storage_used(session, user.id, -size)
     await session.commit()
 
-    try:
-        await storage.delete_file(file_path)
-    except OSError:
-        logger.exception("Failed to remove media file %s", file_path)
+    await storage.safe_delete_file(file_path)
+
+
+async def delete_all_projects(session: AsyncSession, *, user: User) -> int:
+    file_paths = await crud.list_user_file_paths(session, user.id)
+    deleted = await crud.delete_all_user_projects(session, user.id)
+    await users_crud.reset_storage_used(session, user.id)
+    await session.commit()
+
+    await storage.safe_delete_files(file_paths)
+    logger.info("User %s deleted all projects (%d)", user.id, deleted)
+    return deleted
+
+
+async def get_stream_target(
+    session: AsyncSession, *, user: User, project_id: int
+) -> tuple[Path, str]:
+    """Returns (file path, media type) for an existing media file."""
+    project = await get_project(session, user=user, project_id=project_id)
+    path = await storage.resolve_existing_file(project.file_path)
+    if path is None:
+        logger.warning("Project %s: media file is missing on disk", project.id)
+        raise MediaFileMissingError
+    media_type = _STREAM_MEDIA_TYPES.get(
+        (project.file_format, project.media_type), "application/octet-stream"
+    )
+    return path, media_type
