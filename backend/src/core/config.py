@@ -40,7 +40,16 @@ class Settings(BaseSettings):
     ffprobe_binary: str = "ffprobe"
     ffprobe_timeout_seconds: float = 30.0
 
-    ai_service: Literal["mock", "local"] = "mock"
+    use_mock_ai: bool = True
+
+    whisper_model: str = "small"
+    whisper_device: str = "cpu"
+    whisper_compute_type: str = "int8"
+
+    ollama_url: str = "http://localhost:11434"
+    ollama_model: str = "qwen2.5:7b"
+    ollama_timeout_seconds: float = 180.0
+    ai_batch_size: int = 50
 
 
 settings = Settings()
