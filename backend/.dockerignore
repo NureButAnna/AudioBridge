@@ -1,0 +1,15 @@
+.env
+.env.*
+!.env.example
+media/
+tests/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.venv/
+venv/
+.idea/
+.vscode/
+.git/
+.DS_Store
