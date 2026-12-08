@@ -1,0 +1,38 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { font-family: 'Raleway', 'Inter', sans-serif; color: #252b3d; background: #fffcf5; font-synthesis: none; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; min-width: 320px; }
+button, input, textarea { font: inherit; }
+button { -webkit-tap-highlight-color: transparent; }
+button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid #b88de9; outline-offset: 3px; }
+::selection { background: #dbc4f2; color: #242b4c; }
+
+@layer components {
+  .container-page { @apply mx-auto w-full max-w-[1320px] px-5 sm:px-8 lg:px-12; }
+  .btn-primary { @apply inline-flex items-center justify-center gap-2 rounded-xl bg-brand px-6 py-3.5 text-sm font-bold text-white transition-colors hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-50; }
+  .btn-outline { @apply inline-flex items-center justify-center gap-2 rounded-xl border border-brand px-5 py-2.5 text-sm font-semibold text-brand transition-colors hover:bg-[#f0eff8]; }
+  .label-field { @apply mb-2 block text-xs font-bold text-ink; }
+  .input-field { @apply h-12 w-full rounded-xl border border-[#e0e2e8] bg-white px-4 text-sm text-ink placeholder:text-[#9295a0] transition-all focus:border-[#948bd5] focus:outline-none focus:ring-4 focus:ring-[#b7a5ef]/15; }
+}
+
+.dotted-hero {
+  background-image: radial-gradient(#dce1e7 1.35px, transparent 1.35px);
+  background-size: 24px 24px;
+  background-position: 10px 10px;
+}
+.dotted-hero::before {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(90deg, #fffcf5 0%, transparent 15%, transparent 85%, #fffcf5 100%);
+  pointer-events: none;
+}
+.player-progress { appearance: none; width: 100%; height: 5px; border-radius: 100px; outline: none; cursor: pointer; }
+.player-progress::-webkit-slider-thumb { appearance: none; height: 12px; width: 12px; background: #c39af3; border-radius: 100%; opacity: 0; transition: opacity .2s; }
+.player-progress:hover::-webkit-slider-thumb, .player-progress:focus-visible::-webkit-slider-thumb { opacity: 1; }
+.player-progress::-moz-range-thumb { border: 0; height: 12px; width: 12px; background: #c39af3; border-radius: 100%; }
+.english-card { transform: rotate(-6deg); }
+.translation-card { transform: rotate(5deg); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; } }
